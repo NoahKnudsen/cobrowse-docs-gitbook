@@ -47,6 +47,7 @@
   * [Declaring capabilities](sdk-features/advanced-features/declaring-capabilities.md)
   * [Session metrics](sdk-features/advanced-features/session-metrics.md)
   * [Intercepting mobile SDK network requests](sdk-features/advanced-features/intercepting-mobile-sdk-network-requests.md)
+  * [Device authentication](sdk-features/advanced-features/device-authentication.md)
   * [Web](sdk-features/advanced-features/web/README.md)
     * [IFrames support](sdk-features/advanced-features/web/cross-document-iframes.md)
     * [Cross-domain session support](sdk-features/advanced-features/web/cross-domain-session-support.md)
