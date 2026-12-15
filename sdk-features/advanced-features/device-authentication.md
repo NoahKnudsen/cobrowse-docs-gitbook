@@ -55,6 +55,25 @@ The device ID is available from the SDK before it starts, so your app can send i
 Set the token before starting the SDK, so the device's first requests are authenticated. It can be changed at any time after, and is kept across `stop()` and `start()`. The SDK doesn't store it, so set it each time your app launches. Setting `null`, or a blank string, clears it.
 
 {% tabs %}
+{% tab title="iOS / MacOS" %}
+**Swift**
+
+```swift
+let cobrowse = CobrowseIO.instance()
+// backend.cobrowseToken(for:) stands for your own call to your backend
+cobrowse.authentication.token = try await backend.cobrowseToken(for: cobrowse.deviceId)
+cobrowse.start()
+```
+
+**Objective-C**
+
+```objectivec
+CobrowseIO* cobrowse = CobrowseIO.instance;
+cobrowse.authentication.token = token;
+[cobrowse start];
+```
+{% endtab %}
+
 {% tab title="Android" %}
 ```kotlin
 val cobrowse = CobrowseIO.instance()
@@ -75,6 +94,41 @@ You can also ask the SDK to tell you when the server refuses a request for want 
 * **Token rejected** - called when the server refused a request for a reason a new token made the same way won't fix: for example the token can't be verified, or doesn't allow the request. A token signed with a key since removed from your account is reported here, and needs one signed with a current key. Don't answer by setting a token made the same way, or by making a request that could be refused the same way: either risks a needless loop of refused requests. It may be called many times for one token.
 
 {% tabs %}
+{% tab title="iOS / MacOS" %}
+Both are optional methods of your [delegate](../listening-for-events.md#delegate-implementation).
+
+**Swift**
+
+```swift
+func cobrowseAuthenticationTokenRequired(_ reason: CBIOAuthenticationTokenReason) {
+    let cobrowse = CobrowseIO.instance()
+    Task { cobrowse.authentication.token = try await backend.cobrowseToken(for: cobrowse.deviceId) }
+}
+
+func cobrowseAuthenticationTokenRejected(_ error: Error) {
+    guard let error = error as? CBIOAPIError else { return }
+    let status = error.userInfo[CBIOAPIErrorStatusCodeKey] as? Int
+    let errorId = error.userInfo[CBIOAPIErrorIdKey] as? String
+    print("Cobrowse refused this device: \(status ?? 0) \(errorId ?? "") \(error.localizedDescription)")
+}
+```
+
+**Objective-C**
+
+```objectivec
+-(void) cobrowseAuthenticationTokenRequired: (CBIOAuthenticationTokenReason) reason {
+    // fetch a new token from your backend, then set it
+    CobrowseIO.instance.authentication.token = token;
+}
+
+-(void) cobrowseAuthenticationTokenRejected: (NSError*) error {
+    NSNumber* status = error.userInfo[CBIOAPIErrorStatusCodeKey];
+    NSString* errorId = error.userInfo[CBIOAPIErrorIdKey];
+    NSLog(@"Cobrowse refused this device: %@ %@ %@", status, errorId, error.localizedDescription);
+}
+```
+{% endtab %}
+
 {% tab title="Android" %}
 ```kotlin
 // Must implement CobrowseIO.AuthenticationDelegate
