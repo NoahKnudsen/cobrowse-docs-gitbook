@@ -52,9 +52,17 @@ The device ID is available from the SDK before it starts, so your app can send i
 
 ### Set the token
 
-Set the token before starting the SDK, so the device's first requests are authenticated. It can be changed at any time after, and is kept across `stop()` and `start()`. The SDK doesn't store it, so set it each time your app launches. Setting `null`, or a blank string, clears it.
+Set the token before starting the SDK, so the device's first requests are authenticated. It can be changed at any time after, and is kept across `stop()` and `start()`. The SDK doesn't store it, so set it each time your app launches, or on the web, on each page load. Setting `null`, or a blank string, clears it.
 
 {% tabs %}
+{% tab title="Web" %}
+```javascript
+// backend.cobrowseToken() stands for your own call to your backend
+CobrowseIO.authentication.token = await backend.cobrowseToken(CobrowseIO.deviceId())
+CobrowseIO.start()
+```
+{% endtab %}
+
 {% tab title="iOS / MacOS" %}
 **Swift**
 
@@ -94,6 +102,22 @@ You can also ask the SDK to tell you when the server refuses a request for want 
 * **Token rejected** - called when the server refused a request for a reason a new token made the same way won't fix: for example the token can't be verified, or doesn't allow the request. A token signed with a key since removed from your account is reported here, and needs one signed with a current key. Don't answer by setting a token made the same way, or by making a request that could be refused the same way: either risks a needless loop of refused requests. It may be called many times for one token.
 
 {% tabs %}
+{% tab title="Web" %}
+Listen before calling `start()`, so the refusals during start up are caught too.
+
+```javascript
+CobrowseIO.on('authentication.token.required', async (reason) => {
+    // reason is 'missing' or 'expired'
+    CobrowseIO.authentication.token = await backend.cobrowseToken(CobrowseIO.deviceId())
+})
+
+CobrowseIO.on('authentication.token.rejected', (error) => {
+    // error.id is only set when the API gave one
+    console.warn(`Cobrowse refused this device: ${error.status} ${error.id ?? ''} ${error.message}`)
+})
+```
+{% endtab %}
+
 {% tab title="iOS / MacOS" %}
 Both are optional methods of your [delegate](../listening-for-events.md#delegate-implementation).
 
